@@ -62,7 +62,7 @@ bash scripts/panthea test --headless --workspaces --no-animations
 bash scripts/panthea test --headless --panel-clock
 ```
 
-The tests use Fedora's `gnome-shell-test-tool`, an isolated settings backend, and the built extension bundle. The `--no-animations` run repeats the checks with GNOME animations disabled. Tests stop after two minutes if Shell does not finish. Screenshots are written to `/tmp/opencode/panthea-tests/`. The environment may log unavailable session services or input-method warnings that require comparison with an unmodified nested Shell before attribution.
+The tests use Fedora's `gnome-shell-test-tool`, an isolated settings backend, and the built extension bundle. The `--no-animations` run repeats the checks with GNOME animations disabled. The general suite stops after three minutes if Shell does not finish. Focused suites stop after two minutes. Screenshots are written to `/tmp/opencode/panthea-tests/`. The environment may log unavailable session services or input-method warnings that require comparison with an unmodified nested Shell before attribution.
 
 The focused `--layout` suite checks native page layout and folder synchronization, pointer dragging, cross-page moves, native folder editing, search, and drag cleanup. It uses the same isolated settings backend and does not change your normal GNOME layout.
 

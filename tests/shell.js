@@ -47,6 +47,8 @@ function assert(condition, message) {
 }
 
 async function settle() {
+    // Keep the helper's 30-second idle timer from destroying test windows.
+    await Scripting.waitTestWindows();
     await Scripting.sleep(300);
     await Scripting.waitLeisure();
 }
@@ -61,10 +63,28 @@ async function screenshot(name) {
     stream.close(null);
 }
 
-async function press(keyboard, key) {
+async function press(keyboard, key, modifier = null) {
+    if (modifier)
+        keyboard.notify_keyval(GLib.get_monotonic_time(), modifier, Clutter.KeyState.PRESSED);
     keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
     keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
+    if (modifier)
+        keyboard.notify_keyval(GLib.get_monotonic_time(), modifier, Clutter.KeyState.RELEASED);
     await settle();
+}
+
+async function selectPreference(keyboard, title) {
+    await press(keyboard, Clutter.KEY_f, Clutter.KEY_Control_L);
+    await press(keyboard, Clutter.KEY_a, Clutter.KEY_Control_L);
+    for (const character of title.toLowerCase()) {
+        const key = character.codePointAt(0);
+        keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
+        keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
+    }
+    await settle();
+    // Focus the search result, then open its original preference row.
+    await press(keyboard, Clutter.KEY_Return);
+    await press(keyboard, Clutter.KEY_Return);
 }
 
 async function click(pointer, x, y) {
@@ -1332,15 +1352,15 @@ export async function run() {
     await click(pointer, prefsFrame.x + prefsFrame.width * 0.50, prefsFrame.y + 24);
     assert(!Main.overview.visible, 'preferences tab clicks do not trigger Overview');
     await screenshot('preferences-dock-panel');
-    await click(pointer, prefsFrame.x + prefsFrame.width - 92, prefsFrame.y + 247);
+    await selectPreference(keyboard, 'Window Count Indicators');
+    await press(keyboard, Clutter.KEY_Return);
     assert(!settings.get_boolean('window-count-indicators'),
         'Window Count Indicators preference toggles off persistently');
-    // Keep the second activation outside GTK's double-click interval.
-    await Scripting.sleep(300);
-    await click(pointer, prefsFrame.x + prefsFrame.width - 92, prefsFrame.y + 247);
+    await press(keyboard, Clutter.KEY_Return);
     assert(settings.get_boolean('window-count-indicators'),
         'Window Count Indicators preference toggles on persistently');
-    await click(pointer, prefsFrame.x + 220, prefsFrame.y + 420);
+    await selectPreference(keyboard, 'When the focused window is maximized');
+    await press(keyboard, Clutter.KEY_Return);
     assert(settings.get_string('dock-hide-mode') === 'focused-maximized',
         'Hide Dock radio row changes the persistent setting');
     settings.set_string('dock-hide-mode', 'never');

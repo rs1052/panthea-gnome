@@ -14,6 +14,11 @@ function assert(condition, message) {
 assert(panelState([], 0) === 'translucent', 'Unknown wallpaper uses an overlay');
 assert(panelState(Array(64).fill(30), 8) === 'transparent-light', 'Dark calm wallpaper uses light text');
 assert(panelState(Array(64).fill(230), 8) === 'transparent-dark', 'Bright calm wallpaper uses dark text');
+assert(panelState(Array(64).fill(180), 8) === 'transparent-light', 'Brightness threshold stays inclusive');
+assert(panelState(Array(64).fill(181), 8) === 'transparent-dark', 'Brightness above the threshold uses dark text');
+const sparseLuminances = Array(64).fill(220);
+delete sparseLuminances[10];
+assert(panelState(sparseLuminances, 8) === 'transparent-dark', 'Sparse samples retain their original statistics');
 assert(panelState(Array.from({length: 64}, (_, i) => i % 2 ? 255 : 0), 8) === 'translucent',
     'Busy wallpaper uses an overlay');
 const area = {x: 100, y: 200, width: 200, height: 100};
@@ -24,8 +29,8 @@ assert(wallpaperPoint(100, 200, 100, 100, area, 'scaled') === null,
 assert(wallpaperPoint(200, 250, 100, 100, area, 'stretched').join(',') === '50,50',
     'Stretched images map monitor-relative coordinates');
 assert(DOCK_SIZES.join(',') === '32,48,64', 'Dock size choices');
-const image = (pixels, n_channels = 4, rowstride = n_channels) => ({
-    width: 1, height: pixels.length / rowstride, rowstride, n_channels,
+const image = (pixels, n_channels = 4, rowstride = n_channels, width = 1) => ({
+    width, height: pixels.length / rowstride, rowstride, n_channels,
     has_alpha: n_channels === 4, get_pixels: () => pixels,
 });
 assert(dominantColor(image([255, 0, 0, 255])) === 'rgb(230,80,80)', 'Red icon keeps its hue');
@@ -34,6 +39,15 @@ assert(dominantColor(image([0, 0, 255, 255, 255, 0, 0, 0])) === 'rgb(80,80,230)'
     'Transparent pixels do not tint indicators');
 assert(dominantColor(image([255, 0, 0, 255, 12, 34, 56, 78], 4, 8)) === 'rgb(230,80,80)',
     'Row padding is not sampled');
+assert(dominantColor(image([
+    255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 255,
+    255, 0, 0, 128, 0, 0, 255, 0, 0, 255, 0, 255,
+], 4, 12, 2)) === 'rgb(230,80,80)', 'Multi-column RGBA rows ignore padding and transparent pixels');
+assert(dominantColor(image([255, 0, 0, 0, 0, 255, 0, 255,
+    255, 0, 0, 0, 0, 255, 0, 255], 3, 8, 2)) === 'rgb(230,80,80)',
+    'Multi-column RGB rows ignore padding and preserve tied hue order');
+assert(dominantColor(image([255, 0, 0, 128, 0, 0, 255, 255])) === 'rgb(80,80,230)',
+    'Partial alpha weights hue selection without changing the winning hue');
 assert(dominantColor(image([255, 0, 0, 0])) === null, 'Transparent icons use theme fallback');
 for (const gray of [0, 64, 128, 153, 192, 255]) {
     assert(dominantColor(image([gray, gray, gray, 255])) === null,

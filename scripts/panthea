@@ -58,6 +58,10 @@ case "${1:-check}" in
                 *) printf 'Unknown test option: %s\n' "$argument" >&2; exit 2 ;;
             esac
         done
+        test_timeout=120s
+        if [[ "$test_script" == "$root/tests/shell.js" ]]; then
+            test_timeout=180s
+        fi
         runtime=$(mktemp -d /tmp/opencode/panthea-runtime.XXXXXXXX)
         trap cleanup_runtime EXIT
         host_runtime=${XDG_RUNTIME_DIR:?}
@@ -67,7 +71,7 @@ case "${1:-check}" in
             PIPEWIRE_RUNTIME_DIR="${PIPEWIRE_RUNTIME_DIR:-$host_runtime}" \
             PULSE_SERVER="${PULSE_SERVER:-unix:$host_runtime/pulse/native}" GIO_USE_VFS=local \
             PANTHEA_TEST_OUTPUT=/tmp/opencode/panthea-tests \
-            timeout --signal=TERM --kill-after=10s 120s \
+            timeout --signal=TERM --kill-after=10s "$test_timeout" \
             dbus-run-session gnome-shell-test-tool "$mode" --extra-filter=org.gnome.Shell.Extensions \
                 --wrap 'env -u SHELL_BACKGROUND_IMAGE' \
                 "${extra[@]}" --extension "$bundle" "$test_script"

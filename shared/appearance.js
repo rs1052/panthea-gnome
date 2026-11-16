@@ -7,9 +7,19 @@ export function panelState(luminances, width) {
     const count = luminances.length;
     if (!count || width < 3)
         return 'translucent';
-    const mean = luminances.reduce((sum, value) => sum + value, 0) / count;
-    const variance = luminances.reduce((sum, value) => sum + (value - mean) ** 2, 0) / count;
-    const deviation = Math.sqrt(variance);
+    // Preserve reduce's treatment of sparse samples.
+    let sum = 0;
+    for (let i = 0; i < count; i++) {
+        if (i in luminances)
+            sum += luminances[i];
+    }
+    const mean = sum / count;
+    let squares = 0;
+    for (let i = 0; i < count; i++) {
+        if (i in luminances)
+            squares += (luminances[i] - mean) ** 2;
+    }
+    const deviation = Math.sqrt(squares / count);
     const height = count / width;
     let acutance = 0;
     for (let y = 1; y < height - 1; y++) {
