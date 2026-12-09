@@ -12,3 +12,4 @@
 - Compatibility checks when other popular extensions are installed
 - Date format in panel
 - Hide events/world clocks in panel dropdown - figure out which extension had this
+- Drag and drop like Gnome dock doesn't work - ensure it's not reinventing the dock

@@ -1,5 +1,9 @@
 # Panthea
 
+<p align="center">
+  <img src="assets/mascot/panthea-mascot-3d.png" alt="Panthea mascot: a smiling domed temple with columns and an olive sprig" width="240">
+</p>
+
 A native GNOME Shell extension for Fedora 44, GNOME, and Wayland. Panthea adds an Applications menu, a bottom dock, adaptive translucency, and visibility controls. It does not install Pantheon or replace Quick Settings.
 
 This is a personal-use extension. Review the code and test it before enabling it in your normal session. GNOME Shell extensions run inside the desktop process.
@@ -57,6 +61,8 @@ bash scripts/panthea test --headless --indicators
 bash scripts/panthea test --headless --indicators --no-animations
 bash scripts/panthea test --headless --dock
 bash scripts/panthea test --headless --dock --no-animations
+bash scripts/panthea test --headless --dock-drag
+bash scripts/panthea test --headless --dock-drag --no-animations
 bash scripts/panthea test --headless --workspaces
 bash scripts/panthea test --headless --workspaces --no-animations
 bash scripts/panthea test --headless --panel-clock
@@ -69,6 +75,8 @@ The focused `--layout` suite checks native page layout and folder synchronizatio
 The focused `--indicators` suite checks window counts, icon colors, fallback colors, workspace-presence cues, window movement and sticky windows, live toggling, icon sizing, matching dock indicators, unchanged application-grid dots, and cleanup.
 
 The focused `--dock` suite compares desktop and Overview backgrounds, application buttons and icons, indicators, separators, workspace tiles, and Show Apps bounds at 1× and 2× scaling, with all icon-size settings and both workspace-control and Show Apps visibility states. It also checks actual 125% monitor scaling and repeated native redisplays for accumulated icon shrinking. Deliberately different dock geometry tests the opacity handoff, unchanged bounds, natural icon sizes, and aspect ratios frame by frame for keyboard entry, Show Apps, and native gesture handlers, including reversal and cancellation. It also checks fading-dock input blocking, native Show Apps interaction, crowded docks, live sizing, hiding modes, and disable/re-enable cleanup during a gesture.
+
+The focused `--dock-drag` suite uses pointer input to check native favorite reordering, pinning from the Applications grid, search, folders and Overview, an empty dock, Show Apps unpinning, cancellation, invalid drops, automatic reveal, and disable/re-enable cleanup during a drag.
 
 The focused `--workspaces` suite checks workspace icon groups, window movement and closure, minimized and sticky windows, active-workspace actions, fixed/dynamic mode changes, names, scaling, overflow, and disable/re-enable cleanup.
 
